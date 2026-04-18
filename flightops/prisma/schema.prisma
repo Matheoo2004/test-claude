@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Airline {
+  id        Int      @id @default(autoincrement())
+  name      String
+  iataCode  String   @unique
+  logo      String?
+  createdAt DateTime @default(now())
+}
+
+model Aircraft {
+  id              Int      @id @default(autoincrement())
+  registration    String   @unique
+  model           String
+  totalSeats      Int
+  firstClassSeats Int      @default(0)
+  businessSeats   Int      @default(0)
+  economySeats    Int
+  flights         Flight[]
+  createdAt       DateTime @default(now())
+}
+
+model Route {
+  id               Int      @id @default(autoincrement())
+  departureAirport String
+  arrivalAirport   String
+  departureCity    String
+  arrivalCity      String
+  distanceKm       Int
+  avgDurationMins  Int
+  flights          Flight[]
+  createdAt        DateTime @default(now())
+}
+
+model Flight {
+  id            Int       @id @default(autoincrement())
+  flightNumber  String    @unique
+  routeId       Int
+  aircraftId    Int
+  departureTime DateTime
+  arrivalTime   DateTime
+  status        String    @default("SCHEDULED")
+  gate          String?
+  terminal      String?
+  route         Route     @relation(fields: [routeId], references: [id])
+  aircraft      Aircraft  @relation(fields: [aircraftId], references: [id])
+  bookings      Booking[]
+  createdAt     DateTime  @default(now())
+}
+
+model Booking {
+  id            Int      @id @default(autoincrement())
+  flightId      Int
+  passengerName String
+  seatNumber    String
+  class         String   @default("ECONOMY")
+  status        String   @default("CONFIRMED")
+  bookingRef    String   @unique
+  checkedInAt   DateTime?
+  flight        Flight   @relation(fields: [flightId], references: [id])
+  createdAt     DateTime @default(now())
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         String   @default("VIEWER")
+  active       Boolean  @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime @default(now())
+}
